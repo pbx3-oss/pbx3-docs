@@ -150,14 +150,24 @@ If that times out on AWS, open security-group **TCP 44300** to your public IP `/
 
 ## Open the SPA
 
-You do **not** install a UI on the node. Use the shared admin app:
+You do **not** install a UI on the node. Use the shared admin app at **[https://app.pbx3.com](https://app.pbx3.com)** (GitHub Pages — do not build or host **pbx3spa** on the node).
+
+**LAN / snakeoil (before Let’s Encrypt):** `curl -k …/up` succeeding is **not** enough for the SPA. The browser blocks `fetch` from `app.pbx3.com` to an untrusted cert until you trust it **once in that same browser**:
+
+1. Open `https://YOUR.LAN.IP:44300/up` (or `https://YOUR_FQDN:44300/up` still on snakeoil) in a **new tab**.
+2. Accept the certificate warning (Advanced → proceed).
+3. Confirm the page loads OK / HTTP success.
+
+Full detail: [Sign in → First visit with a lab snakeoil certificate](../getting-started/sign-in.md#first-visit-with-a-lab-snakeoil-certificate). After trusted LE on a public FQDN, skip this.
+
+Then sign in:
 
 1. Open **[https://app.pbx3.com](https://app.pbx3.com)**.
 2. **Manage instance** → **Enter API URL manually**.
 3. API base URL: `https://YOUR_FQDN:44300/api` (or `https://YOUR.LAN.IP:44300/api` before LE).
 4. Sign in with the admin email and password from first-run.
 
-If the SPA cannot reach the API but `curl -k …/up` works, open `https://HOST:44300/up` in the same browser once and accept the certificate warning, then retry.
+If the SPA still shows “Cannot reach the PBX API” while `curl -k …/up` is 200, repeat the `/up` trust step (wrong browser profile, or a different host/IP than the API URL). Cloud SG / SSH-tunnel wording in that error is usually irrelevant on LAN — see [Cannot log in](../troubleshooting/cannot-log-in.md).
 
 Desk phones and trunks are admin work after login — start from the [Home dashboard](../admin/home-dashboard.md).
 
@@ -168,7 +178,7 @@ Desk phones and trunks are admin work after login — start from the [Home dashb
 - [ ] `pbx3api` cloned to `/opt/pbx3api` and installer succeeded
 - [ ] `GET https://127.0.0.1:44300/up` → **200** on the node
 - [ ] DNS **A** for `globals.fqdn` → public IP (if public)
-- [ ] Let’s Encrypt applied; laptop trusted `/up` → **200**
+- [ ] Snakeoil lab: browser trusted `https://HOST:44300/up` once (same browser as SPA); **or** Let’s Encrypt applied and laptop `/up` → **200** without `-k`
 - [ ] SPA login from **app.pbx3.com**
 
 ## Next
