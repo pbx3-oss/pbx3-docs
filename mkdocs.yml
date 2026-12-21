@@ -73,7 +73,7 @@ nav:
       - Sync when tenants change: tls/sync-tenants.md
       - Purchased (custom) certificate: tls/purchased-certificate.md
   - Admin guide:
-      - Home dashboard: admin/home-dashboard.md
+      - Home: admin/home-dashboard.md
       - Tenants: admin/tenants.md
       - Extensions: admin/extensions.md
       - Desk phone RPS enrollment: admin/phone-provisioning-rps.md
