@@ -356,7 +356,7 @@ List of currently valid destinations in the database (read-only).
 #### GET /cdr
 #### GET /home/pulse
 
-Home dashboard / pulse payload. Query params *verify* controllers.
+Home / pulse payload. Query params *verify* controllers.
 
 ---
 

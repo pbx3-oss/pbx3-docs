@@ -169,7 +169,7 @@ Then sign in:
 
 If the SPA still shows “Cannot reach the PBX API” while `curl -k …/up` is 200, repeat the `/up` trust step (wrong browser profile, or a different host/IP than the API URL). Cloud SG / SSH-tunnel wording in that error is usually irrelevant on LAN — see [Cannot log in](../troubleshooting/cannot-log-in.md).
 
-Desk phones and trunks are admin work after login — start from the [Home dashboard](../admin/home-dashboard.md).
+Desk phones and trunks are admin work after login — start from [Home](../admin/home-dashboard.md).
 
 ## Checklist
 

@@ -1,4 +1,4 @@
-# Home dashboard
+# Home
 
 Route: `/`
 
