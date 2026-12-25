@@ -77,7 +77,7 @@ Solo = one home, no fleet SBC provision edge. Phones hit the **instance** on `:4
 
 - No mandatory client mTLS on the home listener.
 - Private-net GET-by-MAC remains acceptable for office / lab LAN.
-- Prefer **`Once`** for passwords; after a handset factory reset, **reset provision state** on the extension so secrets send again.
+- Prefer **`Once`** for passwords; after a handset factory reset, set **Provision credentials** to **Once** and **Save** so secrets send again.
 - Prefer a **real server cert** (LE) when phones are picky; snakeoil is soak-only unless you push trust onto the phones.
 - Do **not** expose solo `:41363` to the open internet without intent. Treat guest Wi‑Fi as hostile to the provision port.
 
@@ -140,7 +140,7 @@ PBX3 **will**:
 | **SPA expand preview** | Yes | Same privileged admin who can view/regen the SIP password |
 | **Provision audit log** | Masked | Including OEM keys such as `SIP_PASS` — do not conflate with preview |
 
-Prefer **`Once`** so daily re-polls do not re-emit passwords. Factory-reset phone + forgotten server-side reset → phone fetches config **without** password → REGISTER fails until you reset provision state.
+Prefer **`Once`** so daily re-polls do not re-emit passwords. Factory-reset phone + forgotten return to **Once** → phone fetches config **without** password → REGISTER fails until you set **Provision credentials** to **Once** and **Save**.
 
 Until desk SIP is widely TLS, passwords can still appear on **UDP signalling** — that does not excuse leaving cleartext in audit files.
 
@@ -149,7 +149,7 @@ Until desk SIP is widely TLS, passwords can still appear on **UDP signalling** �
 ## Practical harden checklist (no full mTLS)
 
 1. Prefer **`Once`** (or `No` after enroll) on extensions.
-2. After factory reset / handset swap: **Reset provision state**, then let the phone fetch once.
+2. After factory reset / handset swap: set **Provision credentials** to **Once** and **Save**, then let the phone fetch once.
 3. Put desks and `:41363` on a **voice / management VLAN**; block guest SSID to the provision port.
 4. Solo: LE on the instance FQDN when phones reject snakeoil; avoid publishing `:41363` on WAN.
 5. Fleet: tip vendor CAs you actually have → enable client verify; turn on [Provision access](phone-provisioning-access.md) when site egress CIDRs are stable.
