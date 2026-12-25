@@ -10,4 +10,4 @@ Until Commit, Asterisk may still serve the previous config.
 
 Phones usually register through the SBC to a **tenant FQDN**, not the raw instance IP — keep Host / SIP domain aligned with the tenant.
 
-Config download (RPS / setting server) is separate from SIP — see [Desk phone RPS enrollment](phone-provisioning-rps.md). The SPA shows the provision URL and **Reset provision state** (Once) on the extension.
+Config download (RPS / setting server) is separate from SIP — see [Desk phone RPS enrollment](phone-provisioning-rps.md). The SPA shows the provision URL and **Provision credentials** on the extension. After a factory reset, set that field to **Once** and **Save** so the next config download includes secrets again.
