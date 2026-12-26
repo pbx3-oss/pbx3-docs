@@ -7,7 +7,7 @@ Desk-phone config is built from **`#INCLUDE`** fragments. PBX3 ships **System** 
 | Source | Where | Editable? |
 |--------|--------|-----------|
 | **System** | `/opt/pbx3/provisioning/streams/` on the home | Read-only in SPA (package owns them) |
-| **Customer** | Tenant table `provision_stream` | Create / edit / delete in **Endpoints → Provision streams** |
+| **Customer** | Tenant table `provision_stream` | Create / edit / delete in **Phones → Provision streams** |
 
 Resolve order for each `#INCLUDE name`: **Customer** row for this tenant → else **System** file → else miss (omit lines; provision GET still succeeds).
 
