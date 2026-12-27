@@ -249,7 +249,7 @@ Bodies: *verify* `RouteProfileController`.
 
 | Resource | Role |
 |----------|------|
-| **cosrules** | Deny-pattern CRUD; `orideopen` / `orideclosed` = **Tenant-wide** |
+| **cosrules** | Deny-prefix CRUD (`+E.164` / `INTL`); `orideopen` / `orideclosed` = **Tenant-wide** |
 | **cosprofiles** | Profile CRUD; `open_rules` / `closed_rules`; `is_default` **read-only for operators** (fixed Default — bootstrap/convert/seed only) |
 
 Extension field **`cos_profile`** (profile `pkey`) on extension show/update.
@@ -306,7 +306,7 @@ Delete blocked if profile is default or still assigned to extensions.
 'dialplan' => 'required',
 ```
 
-Tenant-wide: `orideopen` / `orideclosed` (`YES`/`NO`). Rule `defaultopen` / `defaultclosed` demoted (seed/convert only).
+`dialplan` stores space-separated `+E.164` prefixes or `INTL` (column name unchanged). Tenant-wide: `orideopen` / `orideclosed` (`YES`/`NO`). Rule `defaultopen` / `defaultclosed` demoted (seed/convert only).
 
 #### PUT /cosrules/{classofservice}
 #### DELETE /cosrules/{classofservice}

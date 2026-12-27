@@ -2,30 +2,34 @@
 
 CoS controls **what an extension may dial out**. It does **not** choose where inbound calls go (that is [day timers and route profiles](day-timers-and-profiles.md)).
 
-Think of it as a **deny** layer: if the dialled number matches a rule’s patterns, the call is congested / hung up before it reaches an outbound route. Feature codes, park retrieve (`*5`, `901`–`903`), and emergency routes **bypass** CoS and go straight into the tenant dialplan.
+Think of it as a **deny** layer: after the outbound trunk converts the dialled digits to **`+E.164`**, CAGI matches the number against the phone’s CoS prefixes. A match congests / hangs up before `Dial`. Feature codes, park retrieve (`*5`, `901`–`903`), and emergency numbers **bypass** CoS because they never take that outbound trunk path.
 
 Panels (sidebar → **Schedules & policy**):
 
 | Panel | Job |
 |-------|-----|
-| **CoS rules** | Deny packs — dialplan patterns, active, optional **Tenant-wide** |
+| **CoS rules** | Deny packs — `+E.164` prefixes (and reserved `INTL`), active, optional **Tenant-wide** |
 | **CoS profiles** | Named classes (Staff, Lobby, …) — which rules apply in **Standard** vs **After-hours** |
 | **Extensions** | One **CoS profile** per phone (dropdown) |
 
-Master switch: instance global **`cosstart`** ([Instance globals](instance-globals.md)). **OFF** → Commit skips CoS entirely.
+Master switch: instance global **`cosstart`** ([Instance globals](instance-globals.md)). **OFF** → CAGI skips CoS entirely.
+
+Handsets keep national / IDD dialling. OutRoutes still seize on habit patterns (`_0XXX.` `_00XX.`). CoS sees the number **after** conversion.
 
 ---
 
 ## Core idea
 
 ```text
-CoS rule     = deny pack (patterns → congestion)
+CoS rule     = deny pack (+E.164 prefixes → congestion)
 CoS profile  = Standard list + After-hours list of rules
 Extension    → exactly one profile
 Tenant-wide  = this rule is forced onto every profile (for that side)
 ```
 
 Operators think in **roles** (“Lobby cannot dial international”), not in a checkbox matrix per phone.
+
+Prefix examples: `+4470` (UK personal), `+1264` (Anguilla), `+449` (UK 09 premium after `0:+44`). Token **`INTL`** denies any `+` number whose country code is not this tenant’s `countrycode`.
 
 ---
 
@@ -34,27 +38,31 @@ Operators think in **roles** (“Lobby cannot dial international”), not in a c
 ```mermaid
 flowchart TB
   subgraph assign["Configure once"]
-    R[CoS rules<br/>deny patterns] --> P[CoS profiles<br/>Standard + After-hours lists]
+    R[CoS rules<br/>+ prefixes / INTL] --> P[CoS profiles<br/>Standard + After-hours lists]
     P --> X[Extension<br/>assigns one profile]
   end
 
   subgraph call["Outbound dial"]
-    D[Phone dials digits] --> B{Feature / park /<br/>emergency?}
+    D[Phone dials habit digits] --> B{Feature / park /<br/>emergency?}
     B -->|yes| T[Tenant dialplan<br/>bypass CoS]
-    B -->|no| S{Site STATE<br/>CLOSED?}
+    B -->|no| Rte[OutRoute / OutTrunk]
+    Rte --> M[CAGI Mangle<br/>habit → +E.164]
+    M --> S{Site STATE<br/>CLOSED?}
     S -->|no — Standard| O[Profile Standard rules<br/>+ Tenant-wide]
     S -->|yes — After-hours| C[Profile After-hours rules<br/>+ Tenant-wide]
-    O --> M{Digits match<br/>a deny pattern?}
-    C --> M
-    M -->|yes| H[Congestion / Hangup]
-    M -->|no| T2[Continue to outbound routes]
+    O --> K{+E.164 matches<br/>a deny prefix?}
+    C --> K
+    K -->|yes| H[Congestion / Hangup]
+    K -->|no| Dial[Dial trunk]
   end
 
-  X -.->|Commit emits| O
-  X -.->|Commit emits| C
+  X -.->|profile on phone| O
+  X -.->|profile on phone| C
 ```
 
 **After-hours** is for **out-of-hours outbound throttle** (fraud / cost) — e.g. allow international in business hours, block it overnight. Site **CLOSED** (including force closed) selects After-hours; otherwise Standard. Lunch and other **inbound** day-parts still use **Standard** dial rights unless you put stricter rules only on After-hours.
+
+Unresolved PSTN legs (queue / follow-me / twin) still hit Tenant-wide `HR_*` via the tenant Default profile.
 
 ---
 
@@ -69,29 +77,31 @@ These two labels are easy to mix up:
 
 Seeded high-risk rules (`HR_*`) usually sit on the Default profile **and** have Tenant-wide **ON**, so an “Unrestricted” profile cannot quietly opt out while Tenant-wide stays on. Clearing Tenant-wide (or deleting the rule) is intentional and must be obvious.
 
+France, Spain, and the UK share the same offshore **`+` list**. You do not keep a second habit pack (`00…` vs `011…`) for CoS.
+
 ---
 
 ## Example shops
 
-These are **illustrative** shapes — not shipped presets. Pattern syntax is Asterisk dialplan style (`_00.` = anything starting with `00`, etc.). Adjust for your numbering plan and OutRoutes.
+These are **illustrative** shapes — not shipped presets. Adjust prefixes for your numbering plan. OutRoutes stay habit seize.
 
 ### Small office — three roles
 
 | Profile | Standard (open) | After-hours (closed) | Typical use |
 |---------|-----------------|----------------------|-------------|
 | **Default** | `HR_UK070`, `HR_OFFSHORE` (also Tenant-wide) | Same | New phones; floor for everyone |
-| **Staff** | Default floor + `INTL` (`_00.`) | Default floor + `INTL` + `UK_MOBILE` (`_07.`) | Desks: international OK in hours; mobiles blocked overnight |
-| **Lobby** | Default floor + `INTL` + `PREMIUM` (`_09.`) + national long-distance pack | Same as Standard (stricter all day) | Reception / waiting area |
+| **Staff** | Default floor + `INTL` | Default floor + `INTL` + `UK_MOBILE` (`+447`) | Desks: international OK in hours; mobiles blocked overnight |
+| **Lobby** | Default floor + `INTL` + `PREMIUM` (`+449`) + national long-distance pack | Same as Standard (stricter all day) | Reception / waiting area |
 | **Restricted** | Default floor + almost everything except local / emergency | Same | Demo phone, warehouse door |
 
-Mental model: **Staff** can dial `_0044…` at 14:00; the same phone after force-closed cannot. **Lobby** never dials `_09…` regardless of clock.
+Mental model: **Staff** can dial `0044…` at 14:00; the same phone after force-closed cannot. **Lobby** never dials `09…` regardless of clock.
 
 ### Tenant-wide floor only (Unrestricted opt-out)
 
 | Piece | Setting |
 |-------|---------|
-| Rule `HR_UK070` | Patterns for UK `07` high-risk; **Tenant-wide ON** |
-| Rule `PREMIUM_0900` | UK premium `09`; **Tenant-wide ON** |
+| Rule `HR_UK070` | Prefixes `+4470 +4476`; **Tenant-wide ON** |
+| Rule `PREMIUM_0900` | UK premium `+449`; **Tenant-wide ON** |
 | Profile **Unrestricted** | Empty Standard / After-hours lists in the UI |
 
 While Tenant-wide is ON, Unrestricted still hits those rules. Turn Tenant-wide **OFF** (or remove the rule) if a profile must dial that pack.
@@ -109,17 +119,19 @@ Same Default / Tenant-wide high-risk floor on both.
 
 ## Operator checklist
 
-1. Create or edit **CoS rules** (patterns; Tenant-wide only when the rule must hit every profile).  
+1. Create or edit **CoS rules** (`+` prefixes / `INTL`; Tenant-wide only when the rule must hit every profile).  
 2. Edit the tenant **Default** profile lists; add Staff / Lobby / Restricted as named classes when roles differ.  
 3. Assign a profile on each **Extension**.  
-4. **Commit**.  
+4. **Commit** (phones stay on the tenant context; CAGI enforces CoS on the next outbound Dial).  
 5. Prove: Staff ≠ Restricted; Tenant-wide ON still blocks Unrestricted for those rules; park / `*5` / emergency still work; force CLOSED flips After-hours.
+
+Upgrade from Asterisk-pattern CoS rewrites stored tokens (`_00.` → `INTL`, `_070.` → `+4470`, `_001264.` → `+1264`).
 
 ---
 
 ## Migrate from a previous PBX
 
-Previous-PBX per-phone CoS matrices become profiles via fingerprint convert (same path as upgrading an existing pbx3 DB). Rename migrated profiles after import if the auto names are ugly. Offline migrate tooling is **private** (ops); operators receive a compatible one-tenant `.db` and follow [Ingest a compatible tenant DB](../fleet/ingest-compatible-db.md).
+Previous-PBX per-phone CoS matrices become profiles via fingerprint convert (same path as upgrading an existing pbx3 DB). Rename migrated profiles after import if the auto names are ugly. Offline migrate tooling is **private** (ops); operators receive a compatible one-tenant `.db` and follow [Ingest a compatible tenant DB](../fleet/ingest-compatible-db.md). Convert then rewrites deny tokens to `+E.164` prefixes.
 
 ---
 
@@ -128,5 +140,5 @@ Previous-PBX per-phone CoS matrices become profiles via fingerprint convert (sam
 - [Day timers and route profiles](day-timers-and-profiles.md) — inbound schedule (different job)  
 - [Feature codes](feature-codes.md) — bypass CoS  
 - [Instance globals](instance-globals.md) — `cosstart`  
-- Product lock (engineering): `COS_PROFILE_REQUIREMENTS.md` in pbx3 workingdocs  
+- Product lock (engineering): `COS_E164_CAGI_REQUIREMENTS.md` and `COS_PROFILE_REQUIREMENTS.md` in pbx3 workingdocs  
 - High-risk posture: `HIGH_RISK_DIAL_BLOCK_POSTURE.md` in pbx3 workingdocs  
