@@ -122,7 +122,8 @@ On the **node**:
 
 ```bash
 cd ~/pbx3
-sudo DOMAIN_TLD="${DOMAIN_TLD}" \
+sudo PBX3_COUNTRY=GB \
+  DOMAIN_TLD="${DOMAIN_TLD}" \
   INSTANCE_SITENAME="${SITE_NAME}" \
   PBX3_ADMIN_EMAIL="${ADMIN_EMAIL}" \
   PBX3_ADMIN_PASSWORD="${ADMIN_PASSWORD}" \
@@ -130,6 +131,8 @@ sudo DOMAIN_TLD="${DOMAIN_TLD}" \
 ```
 
 Or interactive: `sudo ./scripts/install-home-host.sh` — answer apex (Enter → `pbx3.com`), site name, admin email/password, then **Enter to skip fleet** when asked for the fleet service token.
+
+Set `PBX3_COUNTRY` to the country this PBX serves; the interactive installer prompts for it first. For a fleet node whose country will be chosen during commissioning, use `PBX3_COUNTRY=DEFER`. See [Serving country](serving-country.md).
 
 The script:
 
@@ -149,6 +152,7 @@ The script:
 ```bash
 cd ~/pbx3
 sudo PBX3_CLEAN_INSTALL=1 \
+  PBX3_COUNTRY=GB \
   DOMAIN_TLD="${DOMAIN_TLD}" INSTANCE_SITENAME="${SITE_NAME}" \
   PBX3_ADMIN_EMAIL="${ADMIN_EMAIL}" PBX3_ADMIN_PASSWORD="${ADMIN_PASSWORD}" \
   ./scripts/install-home-host.sh

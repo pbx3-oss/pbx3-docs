@@ -2,6 +2,10 @@
 
 Route: `/sysglobals`
 
+## Serving country
+
+New installations that deferred country selection show a **Serving country** panel at the top of this page. Choose a preset or **Custom**, review the values, save, and commit. See [Serving country](../installation/serving-country.md).
+
 ## Safe vs careful
 
 | Usually OK | Treat as install / migration |

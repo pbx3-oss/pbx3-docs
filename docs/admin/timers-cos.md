@@ -8,7 +8,7 @@ Panels (sidebar → **Schedules & policy**):
 
 | Panel | Job |
 |-------|-----|
-| **CoS rules** | Deny packs — `+E.164` prefixes (and reserved `INTL`), active, optional **Tenant-wide** |
+| **CoS rules** | Deny packs — `+E.164` prefixes and optional blocking of all international calls, active, optional **Tenant-wide** |
 | **CoS profiles** | Named classes (Staff, Lobby, …) — which rules apply in **Standard** vs **After-hours** |
 | **Extensions** | One **CoS profile** per phone (dropdown) |
 
@@ -29,7 +29,25 @@ Tenant-wide  = this rule is forced onto every profile (for that side)
 
 Operators think in **roles** (“Lobby cannot dial international”), not in a checkbox matrix per phone.
 
-Prefix examples: `+4470` (UK personal), `+1264` (Anguilla), `+449` (UK 09 premium after `0:+44`). Token **`INTL`** denies any `+` number whose country code is not this tenant’s `countrycode`.
+Prefix examples: `+4470` (UK personal), `+1264` (Anguilla), `+449` (UK 09 premium after `0:+44`).
+
+### Block all international calls
+
+When creating or editing a CoS rule, select **Block all international calls**. This blocks every external call to a number outside the tenant's country dialing code (`countrycode`):
+
+| Tenant country | Country dialing code | Blocked destinations |
+|----------------|----------------------|----------------------|
+| United Kingdom | +44 | All numbers outside +44 |
+| United States | +1 | All numbers outside +1 |
+| Ireland | +353 | All numbers outside +353 |
+
+The PBX converts the destination to international format before checking it. The rule applies regardless of whether the caller uses national dialing, `+`, or an international access prefix such as `00` or `011`, and it also applies to external forwards and transfers.
+
+The United States, Canada, and other countries and territories share +1. This option treats all +1 numbers as the same dialing code. Add specific prefixes, such as `+1264`, to block particular destinations within +1.
+
+You can use international blocking alone or combine it with additional blocked prefixes. Other active CoS rules can still block specific domestic numbers. Configured emergency numbers remain allowed. If a tenant has no country dialing code, the PBX uses +44 as the default.
+
+The CoS rules list and CoS profiles show which country dialing code applies to the tenant. The database and API store this option as the token **`INTL`**.
 
 ---
 
@@ -80,9 +98,9 @@ If CoS cannot determine the destination, the call is denied and the reason is wr
 ```
 
 - `5551234=+4419245551234` tells CoS which number to check for the exact dialled number `5551234`. Fleet Egress still needs to send ordinary calls as **`+E.164`**.
-- `101` registers an exact non-emergency service code of 2 to 6 characters. Normal CoS rules still apply. If the trunk converts that code to a full number, CoS checks the resulting number.
+- `101` registers an exact non-emergency service code of 2 to 6 characters. Normal CoS rules still apply. For a tenant with a serving country, PBX3 sends the original short code. For a legacy tenant, if the trunk converts that code to a full number, CoS checks the resulting number.
 
-These entries do not change the number sent to the carrier. Emergency calls retain their CoS bypass, internal calls do not use this check, and intersite calls retain their existing CoS behaviour.
+CoS mappings do not change the number sent to the carrier. Emergency calls retain their CoS bypass, internal calls do not use this check, and intersite calls retain their existing CoS behaviour.
 
 Saving a trunk or opening **Commit** shows a warning when an active trunk's outbound transform does not convert numbers to **`+E.164`**. The warning does not prevent saving or committing. Review these trunks before upgrading, because calls that previously passed without a CoS check may now be denied.
 

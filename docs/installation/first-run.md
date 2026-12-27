@@ -1,5 +1,7 @@
 # First-run installer
 
+A new installation requires a [serving country](serving-country.md). The interactive installer prompts for it; automated installations set `PBX3_COUNTRY`.
+
 ## When to run `installer.sh`
 
 | Situation | Run? |

@@ -306,7 +306,7 @@ Delete blocked if profile is default or still assigned to extensions.
 'dialplan' => 'required',
 ```
 
-`dialplan` stores space-separated `+E.164` prefixes or `INTL` (column name unchanged). Tenant-wide: `orideopen` / `orideclosed` (`YES`/`NO`). Rule `defaultopen` / `defaultclosed` demoted (seed/convert only).
+`dialplan` stores space-separated `+E.164` prefixes or `INTL` (column name unchanged). `INTL` blocks all external numbers outside the tenant's country dialing code, for example numbers outside +44 for the United Kingdom and outside +1 for the United States. Tenant-wide: `orideopen` / `orideclosed` (`YES`/`NO`). Rule `defaultopen` / `defaultclosed` demoted (seed/convert only).
 
 #### PUT /cosrules/{classofservice}
 #### DELETE /cosrules/{classofservice}

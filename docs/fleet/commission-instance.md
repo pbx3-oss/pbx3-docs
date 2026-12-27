@@ -118,12 +118,15 @@ Then, still **on the Mac** (token already exported from 1a):
 # ON THE MAC — not on the node
 cd "${PBX3_REPO:-$HOME/GiT/pbx3-master/pbx3}/pbx3-directory/tools"
 ./onboard-fleet-instance.sh \
+  --country GB \
   --instance-id "$INSTANCE_ID" \
   --ssh "$SSH_HOST" \
   --ssh-key "$KEY_FILE" \
   --region "$AWS_DEFAULT_REGION" \
   --org-bucket "$PBX3_ORG_BUCKET"
 ```
+
+Set `--country` to the country the node serves. You can omit it if the country was already selected during installation, and you must omit it for a legacy node. See [Serving country](../installation/serving-country.md#fleet-commissioning).
 
 **What it does:** from the Mac → AWS IAM + SSH to the node → catalog register → fleet `.env` → seed **Egress** → genAst / runLinker / Asterisk restart → S3 smoke.
 

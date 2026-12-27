@@ -25,7 +25,7 @@ Phase 2 may move habit normalize to the SBC when gated; carrier face stays on th
 ### Node — DNID vs CLID
 
 - **DNID (dialled number):** Egress / trunk **transformation mask** rewrites toward `+CC…` before the INVITE hits the SBC (pbx3cagi `Mangle`).
-- **CLID:** Chosen on the node (`outboundClip` — extension / cluster / trunk) and sent **as stored** — masks do **not** rewrite CLI today.
+- **CLID:** Chosen on the node (`outboundClip` — extension / cluster / trunk). Tenants with a serving country send **+E.164** using that country; legacy tenants send the stored value. For tenants with a serving country, external hairpin calls preserve the original caller in **+E.164** and send the selected PBX caller ID in **Diversion**. Destination masks do **not** rewrite CLI.
 - Store CLIDs as **`+CC…`** for the country that node serves so “as-is” already matches fleet wire. Carrier PAID shape (e.g. Gamma insists E.164 or +E.164) is enforced on the **SBC** outbound Peer dialect.
 
 ### Node — access codes by serving country

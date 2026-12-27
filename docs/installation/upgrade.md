@@ -10,6 +10,8 @@ sudo apt install ./pbx3api_*.deb   # if packaged that way for your lab
 
 Postinst normalizes identity. Re-run `installer.sh` only if docs for that release say so.
 
+Upgrading preserves existing numbering settings and does not require a new country selection. See [Serving country](serving-country.md#existing-installations).
+
 ## After upgrade checks
 
 1. `curl …/up` still 200.

@@ -1,0 +1,154 @@
+# Serving country
+
+Every new PBX3 installation requires an explicit choice of the country it serves. The interactive installer prompts for the country. Automated installations must set `PBX3_COUNTRY`.
+
+| Code | Country | Dial code | National prefix | International prefix | Emergency numbers |
+|------|---------|-----------|-----------------|----------------------|-------------------|
+| `GB` | United Kingdom | +44 | 0 | 00 | 999, 112 |
+| `IE` | Ireland | +353 | 0 | 00 | 112, 999 |
+| `US` | United States | +1 | 1 | 011 | 911 |
+| `CA` | Canada | +1 | 1 | 011 | 911 |
+| `FR` | France | +33 | 0 | 00 | 15, 17, 18, 112 |
+| `DE` | Germany | +49 | 0 | 00 | 110, 112 |
+| `NL` | Netherlands | +31 | 0 | 00 | 112 |
+| `CUSTOM` | Another country | Enter your own | Enter your own, or leave empty | Enter your own | Enter your own |
+
+`UK` is accepted as an alias for `GB`.
+
+## Automated installation
+
+Pass the country directly to `sudo` for either `/opt/pbx3/scripts/installer.sh` or `./scripts/install-home-host.sh`:
+
+```bash
+sudo PBX3_COUNTRY=IE /opt/pbx3/scripts/installer.sh
+```
+
+Without a country, a non-interactive fresh installation stops before making changes.
+
+## Custom country and preset overrides
+
+Set `PBX3_COUNTRY_CONFIG` to a JSON file. For a country without a national prefix, set `national_prefix` to an empty string:
+
+```bash
+cat > /tmp/country.json <<'EOF'
+{
+  "name": "Spain",
+  "dial_code": "34",
+  "national_prefix": "",
+  "international_prefix": "00",
+  "dialplan": "_NXXXXXXXX _00XXX.",
+  "emergency": "112"
+}
+EOF
+
+sudo PBX3_COUNTRY=CUSTOM PBX3_COUNTRY_CONFIG=/tmp/country.json \
+  /opt/pbx3/scripts/installer.sh
+```
+
+The same file can override a preset's `dialplan`, `transform`, `inbound_transform`, or `emergency` values.
+
+## Choose later in the admin interface
+
+To prepare a node before choosing its country, install with `PBX3_COUNTRY=DEFER`. The Home dashboard then asks an administrator to choose a country. Open **System → Instance Globals → Serving country**, select a preset or **Custom**, review the starting values, and save. Tenant creation is blocked until a country is selected. Commit the configuration after saving.
+
+## Fleet commissioning
+
+Install the node with its country, or with `PBX3_COUNTRY=DEFER`, and pass the country during onboarding:
+
+```bash
+./onboard-fleet-instance.sh ... --country US
+./onboard-fleet-instance.sh ... --country CUSTOM --country-config ./country.json
+```
+
+`--country-config` is a file on the machine running the onboarding script. If the node already has a country, onboarding uses that selection. For legacy nodes, omit `--country` to preserve their existing settings.
+
+The fleet service token can also read `GET /api/fleet/serving-country` and set an initial country with `POST /api/fleet/serving-country`, for example `{"country":"DE"}`. Instance administrators use `POST /api/serving-country` with the same body.
+
+## What the country sets
+
+- The default outbound dial patterns and the fleet Egress trunk transform.
+- Each tenant's country and emergency numbers. In this version, all tenants on an instance use the instance country.
+- The initial outbound transform for new trunks, and a suggested inbound transform for carriers that send national numbers.
+- Asterisk tones and the home country used to classify call records.
+- High-risk Class of Service rules for new tenants, when `PBX3_COS_HIGHRISK_SEED=true`. Countries outside the UK use the non-UK list, which includes `+4470`.
+
+Presets are starting points. Edit the current values in Instance Globals, tenant settings, outbound routes, and trunks. Set language and timezone separately.
+
+Verify emergency calling with your carrier using an approved test procedure before putting the PBX into service.
+
+## Calls for tenants with a serving country
+
+The following behavior applies to tenants that have a serving country. Install the matching **pbx3cagi** package, then commit the configuration to generate the updated dialplan.
+
+### Inbound caller ID and return calls
+
+After the called number identifies the tenant, PBX3 converts the caller's number to **+E.164** when possible, using that tenant's country. For example, a caller ID of `020 7946 0018` received by a UK tenant becomes `+442079460018`. Withheld, anonymous, alphanumeric, and short service numbers are preserved.
+
+Phones can return a call by dialing the **+E.164** number. PBX3 converts it to the tenant's national or international dialing format and uses the tenant's outbound routes. The same Class of Service restrictions apply as for any other outbound call.
+
+### Shared trunks
+
+Each trunk keeps its own **Inbound transform**, which should match the format sent by the carrier. In this version, all tenants use the instance country. If a trunk serves tenants in different countries and cannot distinguish their inbound numbers, the trunk page shows a warning. Ask the carrier to send **+E.164** and use **+E.164** for the inbound numbers, or use a separate trunk for each country.
+
+### Forwards, follow-me, queues, and transfers
+
+External forwards, follow-me calls, external queue members, IVR destinations, and transfers use the tenant that owns the forwarding extension, queue, IVR, or transferring phone. This also applies when the original caller is external. These calls follow the same Class of Service rules as direct calls.
+
+Enter a new external forwarding destination in national or international format. PBX3 saves recognizable external numbers as **+E.164**. Internal destinations and short service numbers remain unchanged. Previously saved destinations are preserved until edited and are interpreted using the owning tenant's country.
+
+Outbound calls use the extension's caller ID, then the tenant's caller ID, then the trunk's caller ID. If the instance has tenants in different countries, PBX3 avoids using a trunk caller ID that may belong to another country. The tenant page warns when the tenant has no caller ID. Set a number that can receive callbacks, including emergency callbacks.
+
+### Outbound caller identity and P-Asserted-Identity
+
+PBX3 converts the selected outbound caller ID to **+E.164** using the owning tenant's country. For example, a UK tenant caller ID stored as `02079460000` is sent as `+442079460000`. The saved setting remains unchanged. This applies to direct calls and emergency calls. If the selected caller ID cannot be converted, PBX3 tries the next configured caller ID and logs a warning. If none can be converted, the call still proceeds; configure a valid caller ID for callbacks.
+
+When an external call is forwarded or transferred back out to a carrier (a hairpin call), PBX3 preserves the original caller's number in **+E.164** format. It sends the PBX caller ID, selected in the order above, in the **Diversion** header from Asterisk's RDNIS value. This includes external forwards, follow-me, external queue members, and transfers. Alphanumeric and short service callers are preserved as received. A local extension that is forwarded externally sends the selected PBX caller ID as its caller ID.
+
+On a solo PBX, enable **Send P-Asserted-Identity (PAID)** on each SIP trunk whose carrier requires this header, such as Gamma. Save and commit to apply the change. Enable it only for trusted carriers. The option is off by default, and existing PJSIP overlay settings remain in effect until you change this option.
+
+When a caller withholds their number, the trusted carrier still receives the asserted identity together with `Privacy: id`, so the carrier does not display the number to the called party.
+
+On the fleet, home nodes send caller identity to the SBC, which applies the carrier's **Number dialect**. Select **UK — Gamma** for a Gamma carrier on the SBC.
+
+Emergency calls use the same caller identity for callbacks, while the dialed emergency number remains the original short digits.
+
+### Optional local dialing
+
+Country presets use full national numbers. If a tenant needs abbreviated local dialing, set both **Local area** and **Local dialplan** on the tenant. The expanded number goes through the tenant's normal conversion and Class of Service check. The tenant page warns if the local dialplan overlaps internal numbers or emergency numbers.
+
+### Emergency calls
+
+Each tenant starts with the emergency numbers of its serving country. Edit **Emergency numbers** on the tenant page and enter numbers of 2 to 6 digits separated by spaces, for example `15 17 18 112` in France. After Commit, PBX3 creates an exact emergency route for each number. These routes take priority over an internal extension or other internal number with the same digits. The tenant and extension pages warn about such overlaps.
+
+Emergency calls send the original short digits. They are exempt from Class of Service, call barring, route PINs, and concurrency limits. On a solo PBX, an emergency call first tries an outbound route that lists that exact number, then **MainOut**, the tenant's other active outbound routes, and finally the tenant's own active trunks. It tries the next trunk if a trunk does not answer, unless the caller cancels. Intersite trunks are skipped.
+
+You can create an outbound route containing an exact two-digit emergency number to choose which trunks are tried first. Ordinary outbound route patterns still need at least three characters.
+
+**Users who are abroad should use a local phone to call emergency services.** PBX3 routes emergency calls according to the country of the tenant, which may differ from the user's current location. Set a tenant or extension caller ID that can receive emergency callbacks.
+
+Use a simulated carrier for routine emergency-call tests. Verify service with your carrier only through its approved test procedure.
+
+### Non-emergency service codes
+
+Add directory services and other short service codes under **CoS mappings and service codes** on the trunk. For a tenant with a serving country, Commit creates an outbound entry for each such code if that number is not already used by an internal number. PBX3 sends the original short digits and applies normal Class of Service, call barring, route PIN, and concurrency restrictions.
+
+### Fleet emergency routing
+
+Update the SBC and its admin service before updating fleet home nodes. In SBC admin, open each outbound carrier under **Peering → Peers** and set **Country for emergency calls and service codes**. You can also choose whether that carrier is preferred for emergency calls, accepts only emergency calls, or accepts only service codes.
+
+The home node marks these calls in the SIP header `X-PBX3-Call`. The SBC accepts this header only from a trusted home node, checks that the tenant belongs to that node, and selects a carrier using the tenant country stored locally on the SBC. The SBC removes the header before sending the original digits to the carrier. If no carrier is configured for that country, the call fails.
+
+When the fleet creates a tenant, it records the tenant's country in the fleet catalog and copies it to the SBC. For tenants that already exist, run the following on the fleet control host from the gatekeeper directory:
+
+```bash
+php bin/sync-tenant-countries.php
+php bin/sync-tenant-countries.php --confirm
+```
+
+The first command previews the changes. Add `--tenant=SHORTUID` to limit either command to one tenant. The same operation is available to a fleet administrator with both instance and edge permissions as `POST /api/v1/tenants/{shortuid}/sync-country`, with `{"dry_run":true}` or `{"confirm":true}`.
+
+Fleet reconciliation reports and repairs differences between the catalog country and the SBC. Calls continue to use the SBC's local data if the fleet control plane is unavailable. All tenants with a custom country share the `CUSTOM` carrier setting on the SBC.
+
+## Existing installations
+
+Upgrading a package or restoring a backup preserves existing numbering settings. Existing installations continue to use their previous defaults. Install the matching **pbx3cagi** package before the pbx3, API, and SPA changes.

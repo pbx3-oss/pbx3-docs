@@ -26,6 +26,7 @@ cd pbx3 && git checkout main && git pull --ff-only
 cd ~/GiT/pbx3-master/pbx3/pbx3-directory/tools
 export PBX3_ORG_BUCKET=08jzwn-pbx3
 ./onboard-fleet-instance.sh \
+  --country GB \
   --instance-id i-XXXXXXXX \
   --ssh ubuntu@NODE.pbx3.com \
   --ssh-key ~/path/to/key.pem \
@@ -33,6 +34,8 @@ export PBX3_ORG_BUCKET=08jzwn-pbx3
 # dry-run first:
 # ./onboard-fleet-instance.sh ... --dry-run
 ```
+
+Set `--country` to the country the node serves. Omit it if the country was already selected or the node is a legacy installation. See [Serving country](../installation/serving-country.md#fleet-commissioning).
 
 ## What it covers
 

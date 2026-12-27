@@ -43,6 +43,7 @@ Answer:
 
 | Prompt | Example |
 |--------|---------|
+| Serving country | `GB`, `IE`, `US`, `CA`, `FR`, `DE`, `NL`, or `CUSTOM`. See [Serving country](serving-country.md). |
 | Domain apex | **Press Enter** (default `pbx3.com`). Type nothing. You are **not** asked for an instance FQDN — it is minted as `{shortuid}.pbx3.com`. |
 | Site name | `Lab Home` |
 | Admin SPA email | your address |
@@ -63,7 +64,7 @@ Non-interactive example (recommended — same as cloud; export token once):
 
 ```bash
 export PBX3_FLEET_SERVICE_TOKEN='paste-from-control-grep'
-sudo PBX3_FLEET_SERVICE_TOKEN="$PBX3_FLEET_SERVICE_TOKEN" PBX3_ORG_BUCKET=lab-pbx3 \
+sudo PBX3_COUNTRY=GB PBX3_FLEET_SERVICE_TOKEN="$PBX3_FLEET_SERVICE_TOKEN" PBX3_ORG_BUCKET=lab-pbx3 \
      PBX3_SBC_EGRESS_HOST=192.168.1.85 ./scripts/install-home-host.sh
 ```
 
@@ -73,6 +74,7 @@ Restore a **clean Ubuntu snapshot**, or on the home VM before re-running the ins
 
 ```bash
 sudo PBX3_CLEAN_INSTALL=1 \
+     PBX3_COUNTRY=GB \
      PBX3_FLEET_SERVICE_TOKEN='…' PBX3_ORG_BUCKET=lab-pbx3 \
      PBX3_SBC_EGRESS_HOST=192.168.1.85 \
      ./scripts/install-home-host.sh
