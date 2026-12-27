@@ -112,6 +112,22 @@ On the fleet, home nodes send caller identity to the SBC, which applies the carr
 
 Emergency calls use the same caller identity for callbacks, while the dialed emergency number remains the original short digits.
 
+### Fraud detection
+
+For tenants with a serving country, PBX3 stores the normalized **+E.164** destination of an outbound call alongside the dialed digits in the searchable call record. The IRSF and off-hours velocity detectors match these normalized destinations. For older call records, the detectors derive the normalized destination using the tenant's country.
+
+Both detectors use the same worldwide high-risk list for every country and add the premium-rate ranges of the tenant responsible for the call. Additional prefixes configured through the fleet velocity policy or `PBX3_OPS_VELOCITY_PREFIXES` are also checked; use **+E.164** for prefixes that should mean the same destination in every country. Custom countries use the worldwide list and any additional configured prefixes. Tenants without a serving country retain their previous velocity matching.
+
+The pbx3 package upgrade adds the required call-record columns. If you deploy the Asterisk configuration manually, run `/opt/pbx3/scripts/apply-sqlite-add-cdr-normalized.sh` as root before restarting Asterisk.
+
+### Allowed numbers
+
+To keep a country or range blocked while allowing specific numbers, open the tenant page and enter those numbers under **Allowed numbers**, one complete number per line. Use **+E.164**, for example `+18765550100`, or a national or international dialing format. PBX3 saves each number as **+E.164** and removes duplicates. Save and commit to apply the list.
+
+Everyone in that tenant can call the listed numbers, even when Class of Service blocks their country or range. The same list applies to direct calls, forwards, and transfers, according to the tenant responsible for the call. Both fraud detectors exclude calls to these numbers. If a trunk sends a different number from the one dialed, both numbers must be on the list to use this exception. Call barring, route PINs, and concurrency limits still apply.
+
+The list accepts up to 1,000 complete numbers per tenant. Prefixes and wildcards are rejected. Remove a number from the list to restore the existing rules for it. Only instance administrators can edit the list in the admin interface. Fleet administrators can use `GET` and `PUT /api/fleet/tenants/{tenant}/allowed-numbers` with the fleet service token; `PUT` replaces the list with `{"numbers":["+18765550100"]}`.
+
 ### Optional local dialing
 
 Country presets use full national numbers. If a tenant needs abbreviated local dialing, set both **Local area** and **Local dialplan** on the tenant. The expanded number goes through the tenant's normal conversion and Class of Service check. The tenant page warns if the local dialplan overlaps internal numbers or emergency numbers.
