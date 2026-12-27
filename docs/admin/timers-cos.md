@@ -66,6 +66,28 @@ Unresolved PSTN legs (queue / follow-me / twin) still hit Tenant-wide `HR_*` via
 
 ---
 
+## Trunks that do not send +E.164
+
+When CoS is enabled, fleet Egress must send ordinary PSTN calls as **`+E.164`**. Fleet calls that do not produce **`+E.164`** are denied.
+
+A solo PBX can send the format its carrier expects, including when the outbound transform is empty. CAGI derives a separate **`+E.164`** number from the tenant's country for the CoS check and leaves the number sent to the carrier unchanged. If the dialled number and the number sent to the carrier resolve to different destinations, CoS checks both.
+
+If CoS cannot determine the destination, the call is denied and the reason is written to the Asterisk log. To handle such numbers, open the trunk and add entries under **CoS mappings and service codes**, separated by spaces or new lines:
+
+```text
+101
+5551234=+4419245551234
+```
+
+- `5551234=+4419245551234` tells CoS which number to check for the exact dialled number `5551234`. Fleet Egress still needs to send ordinary calls as **`+E.164`**.
+- `101` registers an exact non-emergency service code of 2 to 6 characters. Normal CoS rules still apply. If the trunk converts that code to a full number, CoS checks the resulting number.
+
+These entries do not change the number sent to the carrier. Emergency calls retain their CoS bypass, internal calls do not use this check, and intersite calls retain their existing CoS behaviour.
+
+Saving a trunk or opening **Commit** shows a warning when an active trunk's outbound transform does not convert numbers to **`+E.164`**. The warning does not prevent saving or committing. Review these trunks before upgrading, because calls that previously passed without a CoS check may now be denied.
+
+---
+
 ## Default profile vs Tenant-wide
 
 These two labels are easy to mix up:
