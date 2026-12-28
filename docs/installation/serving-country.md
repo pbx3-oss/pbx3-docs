@@ -67,7 +67,7 @@ The fleet service token can also read `GET /api/fleet/serving-country` and set a
 ## What the country sets
 
 - The default outbound dial patterns and the fleet Egress trunk transform.
-- Each tenant's country and emergency numbers. In this version, all tenants on an instance use the instance country.
+- The initial country and emergency numbers for new tenants. An administrator can change each tenant's country separately.
 - The initial outbound transform for new trunks, and a suggested inbound transform for carriers that send national numbers.
 - Asterisk tones and the home country used to classify call records.
 - High-risk Class of Service rules for new tenants, when `PBX3_COS_HIGHRISK_SEED=true`. Countries outside the UK use the non-UK list, which includes `+4470`.
@@ -88,7 +88,7 @@ Phones can return a call by dialing the **+E.164** number. PBX3 converts it to t
 
 ### Shared trunks
 
-Each trunk keeps its own **Inbound transform**, which should match the format sent by the carrier. In this version, all tenants use the instance country. If a trunk serves tenants in different countries and cannot distinguish their inbound numbers, the trunk page shows a warning. Ask the carrier to send **+E.164** and use **+E.164** for the inbound numbers, or use a separate trunk for each country.
+Each trunk keeps its own **Inbound transform**, which should match the format sent by the carrier. New tenants start with the instance country. If a trunk serves tenants in different countries and cannot distinguish their inbound numbers, the trunk page shows a warning. Ask the carrier to send **+E.164** and use **+E.164** for the inbound numbers, or use a separate trunk for each country.
 
 ### Forwards, follow-me, queues, and transfers
 
@@ -167,4 +167,40 @@ Fleet reconciliation reports and repairs differences between the catalog country
 
 ## Existing installations
 
-Upgrading a package or restoring a backup preserves existing numbering settings. Existing installations continue to use their previous defaults. Install the matching **pbx3cagi** package before the pbx3, API, and SPA changes.
+Back up the PBX before upgrading. Install the matching **pbx3cagi** package before the pbx3, API, and SPA changes. On the fleet, update the SBC and its admin service first.
+
+Upgrading the pbx3 package or restoring a backup preserves existing routes, transforms, and Class of Service rules. It assigns each existing tenant a country from its current **Country code** when that dial code identifies one supported country. Existing emergency numbers are retained. If the tenant had its own emergency list and Instance Globals defined additional emergency numbers, those additional numbers are added to the tenant's list to preserve the previous emergency calling behavior.
+
+If the dial code is shared, such as `+1` or `+7`, or does not match a preset, the Home dashboard lists the tenant. Open the tenant and choose its country. The preview preserves existing settings unless you select changes. Until you choose, the tenant continues to use its previous settings.
+
+To run the upgrade manually, add the database columns first:
+
+```bash
+sudo /opt/pbx3/scripts/apply-sqlite-add-serving-country.sh /opt/pbx3/db/sqlite.db
+sudo php /opt/pbx3/php/utilities/serving-country.php upgrade /opt/pbx3/db/sqlite.db
+```
+
+Commit the configuration after upgrading. On the fleet, synchronize existing tenants' countries as described under **Fleet emergency routing**.
+
+## Change a tenant's country
+
+An instance administrator can change a tenant's country at the bottom of the tenant page under **Tenant serving country**. A fleet administrator with instance and edge permissions can open **Fleet → Tenants**, then choose **Actions → Serving country** for the tenant. Tenant administrators can view their tenants' countries on their Home page.
+
+1. Select **Change country**, choose the new country, and optionally adjust the preset settings.
+2. Select **Preview changes**. Review the proposed changes to routes, transforms, Class of Service, emergency numbers, and forwarding destinations.
+3. Select the changes to apply. Values that an operator previously customized remain unselected until you choose to replace them.
+4. Select **Save country change**, then commit the configuration on the tenant's home instance.
+
+**Country history** records who changed the country, when, and which settings were applied or preserved. If the configuration changes after the preview, preview the change again before saving.
+
+For a shared trunk, PBX3 stores an outbound transform for that tenant and keeps the shared trunk's settings for other tenants. The tenant-specific transform applies to fleet Egress trunks and to solo carrier trunks that send **+E.164**. Intersite trunks keep their own transforms. When changing the default tenant, the preview also offers optional changes to instance defaults.
+
+On the fleet, a change made by a fleet administrator synchronizes the fleet catalog and the SBC. After an instance administrator changes a fleet tenant's country, a fleet administrator must select **Synchronize country** in the same fleet panel. Country changes are unavailable in the fleet panel while that tenant is being moved.
+
+## Export and move tenants
+
+Tenant exports include the serving country and its configuration, the effective emergency numbers, tenant-specific outbound transforms, and country change history.
+
+Before a fleet move, PBX3 checks that the tenant's country matches the fleet catalog and that the destination instance and its carriers support that country. For fleet destinations, the SBC must have an active emergency carrier for the country and an active outbound carrier route for its dial code. If the destination uses a different outbound transform, the imported tenant keeps its own transform when the destination supports **+E.164**. Check any warnings about carrier-specific inbound formats or Class of Service mappings.
+
+If a move reports that the country is not synchronized, synchronize it before starting the move. The move stops if the tenant's country changes before export or cutover.
