@@ -100,7 +100,7 @@ Outbound calls use the extension's caller ID, then the tenant's caller ID, then 
 
 ### Outbound caller identity and P-Asserted-Identity
 
-PBX3 converts the selected outbound caller ID to **+E.164** using the owning tenant's country. For example, a UK tenant caller ID stored as `02079460000` is sent as `+442079460000`. The saved setting remains unchanged. This applies to direct calls and emergency calls. If the selected caller ID cannot be converted, PBX3 tries the next configured caller ID and logs a warning. If none can be converted, the call still proceeds; configure a valid caller ID for callbacks.
+PBX3 converts the selected outbound caller ID to **+E.164** using the owning tenant's country. For example, a UK tenant caller ID stored as `02079460000` is sent as `+442079460000`. You can also save the tenant caller ID as **+E.164**, such as `+441924919766`. The saved setting remains unchanged. This applies to direct calls and emergency calls. If the selected caller ID cannot be converted, PBX3 tries the next configured caller ID and logs a warning. If none can be converted, the call still proceeds; configure a valid caller ID for callbacks.
 
 When an external call is forwarded or transferred back out to a carrier (a hairpin call), PBX3 preserves the original caller's number in **+E.164** format. It sends the PBX caller ID, selected in the order above, in the **Diversion** header from Asterisk's RDNIS value. This includes external forwards, follow-me, external queue members, and transfers. Alphanumeric and short service callers are preserved as received. A local extension that is forwarded externally sends the selected PBX caller ID as its caller ID.
 
