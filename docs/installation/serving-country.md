@@ -102,13 +102,20 @@ Outbound calls use the extension's caller ID, then the tenant's caller ID, then 
 
 PBX3 converts the selected outbound caller ID to **+E.164** using the owning tenant's country. For example, a UK tenant caller ID stored as `02079460000` is sent as `+442079460000`. You can also save the tenant caller ID as **+E.164**, such as `+441924919766`. The saved setting remains unchanged. This applies to direct calls and emergency calls. If the selected caller ID cannot be converted, PBX3 tries the next configured caller ID and logs a warning. If none can be converted, the call still proceeds; configure a valid caller ID for callbacks.
 
-When an external call is forwarded or transferred back out to a carrier (a hairpin call), PBX3 preserves the original caller's number in **+E.164** format. It sends the PBX caller ID, selected in the order above, in the **Diversion** header from Asterisk's RDNIS value. This includes external forwards, follow-me, external queue members, and transfers. Alphanumeric and short service callers are preserved as received. A local extension that is forwarded externally sends the selected PBX caller ID as its caller ID.
+When an external call is forwarded or transferred back out to a carrier (a hairpin call), PBX3 preserves the original caller's number in **+E.164** format on **From**. It sends the PBX caller ID, selected in the order above, in the **Diversion** header from Asterisk's RDNIS value. This includes external forwards, follow-me, external queue members, and transfers. Alphanumeric and short service callers are preserved as received. A local extension that is forwarded externally sends the selected PBX caller ID as its caller ID.
 
 On a solo PBX, enable **Send P-Asserted-Identity (PAID)** on each SIP trunk whose carrier requires this header, such as Gamma. Save and commit to apply the change. Enable it only for trusted carriers. The option is off by default, and existing PJSIP overlay settings remain in effect until you change this option.
 
+The default identity recipe is:
+
+- Direct call: **From** is the extension caller ID, then the tenant caller ID. **P-Asserted-Identity** is the tenant caller ID. **Diversion** is omitted.
+- Hairpin call: **From** is the original caller. **P-Asserted-Identity** is the tenant caller ID. **Diversion** is the diverting PBX caller ID.
+
 When a caller withholds their number, the trusted carrier still receives the asserted identity together with `Privacy: id`, so the carrier does not display the number to the called party.
 
-On the fleet, home nodes send caller identity to the SBC, which applies the carrier's **Number dialect**. Select **UK — Gamma** for a Gamma carrier on the SBC.
+On a solo trunk, open **Advanced** to override From, P-Asserted-Identity, and Diversion for that carrier. You can set different choices for direct calls, same-carrier hairpins, and cross-carrier hairpins, choose the number format, and group trunks that belong to the same carrier. Save and commit to apply the change.
+
+On the fleet, home nodes send the default recipe to the SBC. Configure carrier identity on **SBC Admin → Peering → Peers → Caller identity**. The SBC applies those settings, including failover to another carrier, and then applies the carrier's **Number dialect**. Select **UK — Gamma** for a Gamma carrier on the SBC.
 
 Emergency calls use the same caller identity for callbacks, while the dialed emergency number remains the original short digits.
 
