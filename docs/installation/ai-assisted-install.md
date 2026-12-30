@@ -28,6 +28,7 @@ Worksheet (fill these):
 - LE_EMAIL: {email}
 - SITE_NAME: {friendly name}
 - DOMAIN_TLD: {apex e.g. example.com}
+- PBX3_COUNTRY: {GB, IE, US, CA, FR, DE, NL, or CUSTOM; see installation/serving-country.md}
 - ADMIN_EMAIL / ADMIN_PASSWORD: set in your shell as env vars; do not paste password values into this chat
 - Constraint: follow that MkDocs page and shipped scripts only — no parallel installer.
 
@@ -52,6 +53,7 @@ Use install-home-host.sh / Lab scripts from the pbx3 tree — do not invent step
 Worksheet:
 - SSH: {user}@{lab-host}
 - SITE_NAME / admin credentials: {…}
+- PBX3_COUNTRY: {GB, IE, US, CA, FR, DE, NL, or CUSTOM; see installation/serving-country.md}
 - Any Lab-specific env from the worksheet: {…}
 
 Ask before: wiping an existing Lab DB, changing golden/Lab IPs I did not list.

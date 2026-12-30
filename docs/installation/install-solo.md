@@ -55,12 +55,15 @@ This lands the backend under `/opt/pbx3` (Asterisk configs, SQLite, scripts, fir
 Mint the instance FQDN and create the SPA admin. On the node:
 
 ```bash
-sudo DOMAIN_TLD=pbx3.com \
+sudo PBX3_COUNTRY=GB \
+  DOMAIN_TLD=pbx3.com \
   INSTANCE_SITENAME='My PBX' \
   PBX3_ADMIN_EMAIL=you@example.com \
   PBX3_ADMIN_PASSWORD='choose-a-strong-password' \
   /opt/pbx3/scripts/installer.sh
 ```
+
+Set `PBX3_COUNTRY` to the country this PBX serves. See [Serving country](serving-country.md) for the available presets and custom countries.
 
 Or run interactively (`sudo /opt/pbx3/scripts/installer.sh`) and answer the prompts. Use your real apex, site name, and admin credentials. Skip any fleet / service-token prompt (press Enter / leave empty) — this is solo.
 
@@ -174,7 +177,7 @@ Desk phones and trunks are admin work after login — start from [Home](../admin
 ## Checklist
 
 - [ ] Packagecloud repo added; `pbx3` installed (brings in `pbx3cagi`)
-- [ ] First-run identity + admin user recorded
+- [ ] Serving country selected; first-run identity + admin user recorded
 - [ ] `pbx3api` cloned to `/opt/pbx3api` and installer succeeded
 - [ ] `GET https://127.0.0.1:44300/up` → **200** on the node
 - [ ] DNS **A** for `globals.fqdn` → public IP (if public)

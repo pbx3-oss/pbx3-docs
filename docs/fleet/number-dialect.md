@@ -25,8 +25,9 @@ Phase 2 may move habit normalize to the SBC when gated; carrier face stays on th
 ### Node — DNID vs CLID
 
 - **DNID (dialled number):** Egress / trunk **transformation mask** rewrites toward `+CC…` before the INVITE hits the SBC (pbx3cagi `Mangle`).
-- **CLID:** Chosen on the node (`outboundClip` — extension / cluster / trunk) and sent **as stored** — masks do **not** rewrite CLI today.
+- **CLID:** Chosen on the node (`outboundClip` — extension / cluster / trunk). Tenants with a serving country send **+E.164** using that country; legacy tenants send the stored value. Direct calls send the PBX caller ID on **From** and the tenant caller ID on **P-Asserted-Identity**. External hairpin calls preserve the original caller on **From**, send the tenant caller ID on **P-Asserted-Identity**, and send the selected PBX caller ID in **Diversion**. Destination masks do **not** rewrite CLI.
 - Store CLIDs as **`+CC…`** for the country that node serves so “as-is” already matches fleet wire. Carrier PAID shape (e.g. Gamma insists E.164 or +E.164) is enforced on the **SBC** outbound Peer dialect.
+- Home nodes send the default identity recipe. Override From, P-Asserted-Identity, and Diversion per carrier on **SBC Admin → Peering → Peers → Caller identity**. Failover uses the next carrier’s settings.
 
 ### Node — access codes by serving country
 
@@ -44,7 +45,7 @@ In **SBC Admin → Peering → Peers**:
 1. Open the upstream carrier / Gamma inbound or outbound Peer (not Asterisk destinations).
 2. Set **Number dialect** (a **format recipe**, not a carrier brand — see requirements §5.3):
    - **UK — Upstream carrier (PAID + RPID)** — UK multi-accept; outbound +E.164; PAID + RPID (recipe id `uk-magrathea` until renamed — behavioural label only)
-   - **UK — Gamma** — same inbound accept; outbound +E.164; PAID (From aligned)
+   - **UK — Gamma** — same inbound accept; outbound +E.164; PAID with From kept as presentation
    - **Strict +E.164** — Teams-style; inbound must already be `+…`
    - **None** — best-effort UK inbound; outbound leaves drouting strip/prefix alone
 3. Optional **Advanced → strip / pri_prefix** — stock OpenSIPS drouting digit massage on outbound R-URI only (count to strip, then digit string to prepend). Prefer a dialect when CLI/PAID rules matter.
