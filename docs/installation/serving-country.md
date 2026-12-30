@@ -82,7 +82,7 @@ The following behavior applies to tenants that have a serving country. Install t
 
 ### Inbound caller ID and return calls
 
-After the called number identifies the tenant, PBX3 converts the caller's number to **+E.164** when possible, using that tenant's country. For example, a caller ID of `020 7946 0018` received by a UK tenant becomes `+442079460018`. Withheld, anonymous, alphanumeric, and short service numbers are preserved.
+After the called number identifies the tenant, PBX3 converts the caller's number to **+E.164** when possible, using that tenant's country. For example, a caller ID of `020 7946 0018` received by a UK tenant becomes `+442079460018`. On the fleet, the SBC uses the receiving tenant's projected country, so an Irish tenant converts a national caller ID such as `015550100` to `+35315550100`. Withheld, anonymous, alphanumeric, and short service numbers are preserved.
 
 Phones can return a call by dialing the **+E.164** number. PBX3 converts it to the tenant's national or international dialing format and uses the tenant's outbound routes. The same Class of Service restrictions apply as for any other outbound call.
 
