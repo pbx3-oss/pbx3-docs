@@ -29,7 +29,7 @@ sudo sqlite3 /opt/pbx3/db/sqlite.db \
 
 ## In the SPA
 
-1. Open the SPA from [Lab admin SPA (Vite)](install-lab-spa.md) → **Fleet console** (not the instance admin password).
+1. Open the SPA from [Lab admin SPA (Vite)](install-lab-spa.md). **Target:** `/fleet-gk` (Fleet console; not the instance admin password).
 2. Sign in with the **fleet** email/password from the control installer.
 3. **Instances** — click **Register instance** (next to **Refresh**). If that button is missing, reload the tab once.
 4. Fill:
@@ -48,7 +48,7 @@ sudo sqlite3 /opt/pbx3/db/sqlite.db \
 
 ## Then pick it
 
-Log out. On the instance login screen, **Manage instance** → pick **Lab Home** (use **Refresh catalog** on that picker if the row is missing) → sign in with the **home** admin email/password (not the fleet user).
+Log out. On the reception screen, **Target:** the home API URL (`https://192.168.1.31:44300/api` on the example lab) → sign in with the **home** admin email/password (not the fleet user). After a tenant exists, a tenant admin can use the tenant URL as **Target** and `/fleet-gk` as **Fleet**.
 
 Leave Let’s Encrypt for later (cloud).
 
