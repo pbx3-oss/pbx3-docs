@@ -166,9 +166,10 @@ Full detail: [Sign in → First visit with a lab snakeoil certificate](../gettin
 Then sign in:
 
 1. Open **[https://app.pbx3.com](https://app.pbx3.com)**.
-2. **Manage instance** → **Enter API URL manually**.
-3. API base URL: `https://YOUR_FQDN:44300/api` (or `https://YOUR.LAN.IP:44300/api` before LE).
-4. Sign in with the admin email and password from first-run.
+2. **Target:** `https://YOUR_FQDN:44300/api` (or `https://YOUR.LAN.IP:44300/api` before LE).
+3. Sign in with the admin email and password from first-run.
+
+The **Fleet** field stays hidden. Full steps: [Sign in](../getting-started/sign-in.md) · [Solo trial](../getting-started/solo-trial.md).
 
 If the SPA still shows “Cannot reach the PBX API” while `curl -k …/up` is 200, repeat the `/up` trust step (wrong browser profile, or a different host/IP than the API URL). Cloud SG / SSH-tunnel wording in that error is usually irrelevant on LAN — see [Cannot log in](../troubleshooting/cannot-log-in.md).
 

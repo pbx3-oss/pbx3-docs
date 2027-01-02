@@ -8,13 +8,13 @@ Open **[https://app.pbx3.com](https://app.pbx3.com)** — the public GitHub Page
 
 | You need | You do **not** need |
 |----------|---------------------|
-| A reachable node API (`https://{fqdn}:44300/api`) and/or your fleet catalog HTTPS URL | Your own Pages site or `npm run build` |
-| Org bucket CORS allowing origin `https://app.pbx3.com` (fleet) | Baking a separate SPA per fleet |
+| A reachable node API (`https://{fqdn}:44300/api`) and/or your fleet control URL | Your own Pages site or `npm run build` |
+| Gatekeeper CORS allowing origin `https://app.pbx3.com` (fleet tenant lookup and Fleet console) | Baking a separate SPA per fleet |
 | Node API CORS allowing the same origin (for Bearer login) | Installing **pbx3spa** on the PBX |
 
-**Solo:** open **app.pbx3.com** → enter email, password, and API URL. Leave catalog unset / unused. See [Solo trial](../getting-started/solo-trial.md).
+**Solo:** open **app.pbx3.com** → **Target** is the instance API URL → email and password. Leave Fleet unused. See [Solo trial](../getting-started/solo-trial.md).
 
-**Fleet:** open **app.pbx3.com** → use the default catalog, or **Switch fleet catalog…** (or `?catalog=`) to your `…/catalog/instance-index.json` → pick an instance → sign in. Details: [Sign in](../getting-started/sign-in.md) · [SPA catalog URL and Pages CORS](../cloud/spa-catalog-cors.md).
+**Fleet / tenant / instance:** one reception screen. Type **Target** (and **Fleet** when Target is a tenant URL). Details: [Sign in](../getting-started/sign-in.md) · [SPA catalog URL and Pages CORS](../cloud/spa-catalog-cors.md).
 
 Self-hosting a fork of **pbx3spa** is optional (private branding / air-gap only).
 
@@ -22,9 +22,9 @@ Self-hosting a fork of **pbx3spa** is optional (private branding / air-gap only)
 
 ## Lab LAN path (Vite on your PC)
 
-Lab Garage catalogs are often **private HTTP** on the LAN (`http://192.168.x.x`). The public Pages SPA cannot reach those URLs from the browser. For the [Lab install sequence](install-lab-worksheet.md), run the **Vite dev server** on your PC so proxies keep the browser on `http://localhost:5173`.
+Lab Gatekeeper on the LAN is often **private HTTP** (`http://192.168.x.x`). The public Pages SPA cannot call that origin from the browser. For the [Lab install sequence](install-lab-worksheet.md), run the **Vite dev server** on your PC so `/fleet-gk` proxies to the control host and the browser stays on `http://localhost:5173`.
 
-**Multi-PBX testing:** `VITE_API_PROXY_TARGET` is **one** upstream at a time — changing nodes means editing `.env.development` and restarting Vite. Prefer **[app.pbx3.com](https://app.pbx3.com)** with [Manage instance → manual API URL](../getting-started/sign-in.md#solo-or-any-node-not-in-the-catalog) (trust each snakeoil `/up` once) when you hop between several homes. Use Vite when you need Garage catalog proxying or are **editing the SPA**.
+**Multi-PBX testing:** `VITE_API_PROXY_TARGET` is **one** upstream at a time — changing nodes means editing `.env.development` and restarting Vite. Prefer **[app.pbx3.com](https://app.pbx3.com)** with the instance API URL in **Target** ([Sign in → Solo / instance](../getting-started/sign-in.md#solo-or-any-node-not-in-the-catalog); trust each snakeoil `/up` once) when you hop between several homes. Use Vite when you need a Lab LAN Gatekeeper proxy or are **editing the SPA**.
 
 **Needs:** Node.js **18+** (20 LTS fine), Git, home LAN IP (example `192.168.1.31`), control LAN IP (example `192.168.1.33`). Home API already up ([Lab home](install-lab-home.md) `/up` → 200).
 
@@ -52,8 +52,8 @@ VITE_FLEET_GATEKEEPER_URL=/fleet-gk
 |----------|----------------|
 | `VITE_API_PROXY_TARGET` | Browser `/api` → home `https://…:44300` (proxy skips TLS verify — Lab snakeoil OK) |
 | `VITE_DEFAULT_API_BASE_URL` | Login form pre-fill: `http://localhost:5173/api` |
-| `VITE_CATALOG_PROXY_TARGET` + `VITE_INSTANCE_DIRECTORY_URL` | Fleet picker via Garage catalog (no browser CORS to Garage) |
-| `VITE_FLEET_GATEKEEPER_*` | **Fleet console** → Gatekeeper on the control host |
+| `VITE_FLEET_GATEKEEPER_*` | Tenant lookup and **Fleet console** → Gatekeeper on the control host (`/fleet-gk` on Lab Vite) |
+| `VITE_CATALOG_PROXY_TARGET` + `VITE_INSTANCE_DIRECTORY_URL` | Unused for login. The reception screen does not fetch catalog JSON. |
 
 ### Run Vite
 
@@ -68,11 +68,13 @@ Do **not** open `https://192.168.1.31:44300` in the browser (snakeoil). Always u
 
 ### Sign in (Lab)
 
-**Instance admin** (tenants, extensions, Commit): email/password from the [home installer](install-lab-home.md). API base `http://localhost:5173/api`.
+**Instance admin** (tenants, extensions, Commit): **Target** `http://localhost:5173/api` (Vite may pre-fill this). Email/password from the [home installer](install-lab-home.md). Fleet field stays hidden.
 
-**Fleet console** (catalog, Register instance): [control installer](install-lab-control.md) fleet email/password. Then [adopt the home](install-lab-adopt.md).
+**Tenant admin:** **Target** is the tenant URL or shortuid. **Fleet** is `/fleet-gk` on Lab Vite (proxied control host). Tenant admin email/password.
 
-Modes use different passwords. Do not mix them.
+**Fleet console** (catalog, Register instance): **Target** `/fleet-gk`. [Control installer](install-lab-control.md) fleet email/password. Then [adopt the home](install-lab-adopt.md).
+
+Modes use different passwords. Do not mix them. Details: [Sign in](../getting-started/sign-in.md).
 
 ### WebRTC Line test (optional)
 

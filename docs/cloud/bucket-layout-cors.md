@@ -12,7 +12,7 @@ One org bucket for the whole fleet — not one bucket per node.
 
 | Prefix | Who | Public? |
 |--------|-----|---------|
-| `catalog/*` | SPA GET; registrar/control PUT | Anonymous **read** only |
+| `catalog/*` | Gatekeeper read/write; registrar/control PUT | Lab / Golden may still allow anonymous **read**. The SPA login screen does not GET these objects. |
 | `instances/{ksuid}/*` | Node role for own backups | Private |
 | `tenants/*` | Control / registrar | Private |
 

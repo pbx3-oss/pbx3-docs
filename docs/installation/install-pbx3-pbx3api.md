@@ -264,7 +264,7 @@ curl -4 -sS --connect-timeout 5 --max-time 10 -o /dev/null -w "%{http_code}\n" "
 curl -k -sS -o /dev/null -w "%{http_code}\n" https://127.0.0.1:44300/up
 ```
 
-Open the shared Admin SPA at **[https://app.pbx3.com](https://app.pbx3.com)** (you do **not** install or build **pbx3spa** on this node) and [sign in](../getting-started/sign-in.md) with the email/password from the worksheet. API base URL example: `https://${INSTANCE_FQDN}:44300/api`. Node API must allow CORS from `https://app.pbx3.com` (default lab installs usually allow `*`).
+Open the shared Admin SPA at **[https://app.pbx3.com](https://app.pbx3.com)** (you do **not** install or build **pbx3spa** on this node) and [sign in](../getting-started/sign-in.md) with the email/password from the worksheet. **Target** example: `https://${INSTANCE_FQDN}:44300/api`. Node API must allow CORS from `https://app.pbx3.com` (default lab installs usually allow `*`).
 
 ---
 

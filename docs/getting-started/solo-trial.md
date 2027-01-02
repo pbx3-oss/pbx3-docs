@@ -18,9 +18,13 @@ Run **one** PBX3 instance without fleet catalog, org S3, Gatekeeper, or SBC.
 After [Solo install](../installation/install-solo.md):
 
 1. **Snakeoil / LAN:** open `https://YOURNODE:44300/up` in the same browser and accept the cert warning once (`curl -k` OK ≠ SPA OK).
-2. Open **[app.pbx3.com](https://app.pbx3.com)** → **Manage instance** → **Enter API URL manually** → `https://YOURNODE:44300/api` → admin email/password.
+2. Open **[app.pbx3.com](https://app.pbx3.com)**.
+3. **Target:** `https://YOURNODE:44300/api` (LAN: `https://YOUR.LAN.IP:44300/api`).
+4. Admin email and password from first-run. **Sign in.**
 
-Full chooser + snakeoil steps: **[Sign in → Solo](sign-in.md#solo-or-any-node-not-in-the-catalog)**.
+The **Fleet** field stays hidden. Solo does not name a fleet and does not call Gatekeeper.
+
+Full Target + snakeoil steps: **[Sign in → Solo](sign-in.md#solo-or-any-node-not-in-the-catalog)**.
 
 Desk provisioning on solo stays LAN-assist (no forced mTLS) — [Provisioning security](../admin/phone-provisioning-security.md).
 

@@ -39,7 +39,7 @@ Set `--country` to the country the node serves. Omit it if the country was alrea
 
 ## What it covers
 
-IAM policy/role/profile → attach EC2 → SSH `.env` (`PBX3_ORG_BUCKET`, fleet token, backup upload) → seed **Egress** → S3 smoke → register catalog → shared SPA (**[app.pbx3.com](https://app.pbx3.com)**) shows a second row (bucket CORS must allow that origin).
+IAM policy/role/profile → attach EC2 → SSH `.env` (`PBX3_ORG_BUCKET`, fleet token, backup upload) → seed **Egress** → S3 smoke → register catalog → Fleet console on **[app.pbx3.com](https://app.pbx3.com)** lists the new instance after fleet Sign in ([Sign in](../getting-started/sign-in.md); Gatekeeper CORS must allow that origin).
 
 After onboard: Fleet → **Instances** → **Provision edge** (`sip:{PUBLIC_IP}:5060`) and Fail2ban whitelist — see [Commission Step 2](commission-instance.md#step-2--sbc-edge-required-before-fleet-create-tenant).
 

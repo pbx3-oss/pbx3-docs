@@ -170,14 +170,14 @@ Create **`pbx3spa/.env.development`** (not in git). Adjust IPs to match sections
 | Control `/health` 200 | ☐ | |
 | Home `/up` 200 | ☐ | |
 | SBC Filament login OK | ☐ | |
-| SPA → **Fleet console** login | ☐ | Section B creds |
+| SPA → **Fleet** Target `/fleet-gk` + fleet login | ☐ | Section B creds |
 | **Register instance** — KSUID | ☐ | Section D |
 | **Register instance** — FQDN | ☐ | Section D |
 | **Register instance** — API base | ☐ | Section D |
 | **Register instance** — Label | ☐ | sitename |
 | **Register instance** — Environment | ☐ | `lab` |
 | Catalog lists home row | ☐ | Refresh catalog if missing |
-| Instance picker → **home** login | ☐ | Section D creds |
+| Reception **Target** = home API URL → **home** login | ☐ | Section D creds |
 | **Provision edge** on instance row | ☐ | Needs matching fleet token on SBC + home |
 
 Do **not** run Mac `onboard-fleet-instance.sh` on the Lab happy path.
